@@ -1,7 +1,14 @@
-from fastapi import FastAPI
-
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 app = FastAPI()
 
-@app.get("/users")
-def read_user(user_id: int= 10):
-    return {"user_id": user_id}
+class User(BaseModel):
+    user_id: int
+    age: int
+@app.post("/users")
+def create_user(user: User):
+    if user.age < 0:
+        raise HTTPException(status_code=400, detail="Age cannot be negative")
+    return {
+        "data": user
+    } 
